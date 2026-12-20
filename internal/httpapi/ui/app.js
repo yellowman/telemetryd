@@ -318,11 +318,11 @@
   function renderRecent(payload) {
     app.records = Array.isArray(payload.items) ? payload.items : [];
     dom.captureReturned.textContent = integer(payload.returned || app.records.length);
-    dom.captureCountLabel.textContent = payload.truncated ? "newest records shown" : "records shown";
-    dom.captureScanNote.textContent = `${integer(payload.scanned)} current paths scanned · ${integer(payload.matched)} matched${payload.truncated ? " · result truncated" : ""}`;
+    dom.captureCountLabel.textContent = payload.truncated ? "latest shown" : "shown";
+    dom.captureScanNote.textContent = `${integer(payload.scanned)} paths · ${integer(payload.matched)} matched${payload.truncated ? " · limited" : ""}`;
 
     if (app.records.length === 0) {
-      dom.captureRows.innerHTML = '<tr class="empty-row"><td colspan="7">No retained records match these filters.</td></tr>';
+      dom.captureRows.innerHTML = '<tr class="empty-row"><td colspan="7">No matches</td></tr>';
       return;
     }
 
@@ -375,7 +375,7 @@
   }
 
   function renderCaptureLoading() {
-    dom.captureRows.innerHTML = '<tr class="empty-row"><td colspan="7"><span class="spinner"></span>Refreshing current records…</td></tr>';
+    dom.captureRows.innerHTML = '<tr class="empty-row"><td colspan="7"><span class="spinner"></span>Refreshing…</td></tr>';
   }
 
   function renderRNs(payload) {
@@ -389,7 +389,7 @@
     });
     const display = items.slice(0, 40);
     if (display.length === 0) {
-      dom.rnRows.innerHTML = '<tr class="empty-row"><td colspan="4">No RNs have been observed yet.</td></tr>';
+      dom.rnRows.innerHTML = '<tr class="empty-row"><td colspan="4">No RNs</td></tr>';
     } else {
       dom.rnRows.innerHTML = display.map((rn) => {
         const status = statusMeta[rn.status] || statusMeta.unknown;
@@ -402,12 +402,9 @@
       }).join("");
     }
     const total = numeric(payload.total ?? payload.count ?? items.length);
-    const returned = numeric(payload.returned ?? payload.count ?? items.length);
     const problems = numeric(payload.problem_count);
-    const notes = [`${integer(total)} known RNs`];
+    const notes = [integer(display.length) + " of " + integer(total) + " RNs"];
     if (problems > 0) notes.push(`${integer(problems)} need attention`);
-    if (returned < total) notes.push(`showing ${integer(returned)} highest-attention rows`);
-    if (display.length < returned) notes.push(`rendered ${integer(display.length)}`);
     dom.rnListNote.textContent = notes.join(" · ");
   }
 
@@ -559,6 +556,18 @@
   }
 
   function bindEvents() {
+    const views = document.querySelectorAll(".view-switch button");
+    for (const button of views) {
+      button.addEventListener("click", () => {
+        for (const view of views) {
+          const selected = view === button;
+          view.setAttribute("aria-pressed", String(selected));
+          byId(view.getAttribute("aria-controls")).hidden = !selected;
+        }
+        dom.captureReturned.parentElement.hidden = button.getAttribute("aria-controls") !== "captures";
+      });
+    }
+
     dom.refreshButton.addEventListener("click", () => refreshAll({ manual: true }));
     dom.tokenButton.addEventListener("click", () => openTokenDialog());
     dom.filterForm.addEventListener("submit", (event) => {

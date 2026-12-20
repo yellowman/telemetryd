@@ -102,41 +102,41 @@
         </article>
       </section>
 
-      <section class="panel capture-panel" aria-labelledby="captures-title">
-        <header class="capture-header">
-          <div>
-            <span class="section-kicker">Current-value store</span>
-            <h2 id="captures-title">Recently captured records</h2>
-            <p>Newest retained value per device and canonical path. This is current state, not an event log.</p>
+      <section class="panel explorer" aria-label="Telemetry">
+        <header class="view-header">
+          <div class="view-switch" role="group" aria-label="View">
+            <button type="button" aria-controls="captures" aria-pressed="true">Latest values</button>
+            <button type="button" aria-controls="fleet" aria-pressed="false">RNs</button>
+            <button type="button" aria-controls="streams" aria-pressed="false">Streams</button>
           </div>
-          <div class="capture-count"><strong id="capture-returned">—</strong><span id="capture-count-label">records shown</span></div>
+          <div class="capture-count"><strong id="capture-returned">—</strong> <span id="capture-count-label">shown</span></div>
         </header>
 
-        <form class="filter-bar" id="capture-filter" autocomplete="off">
-          <label class="search-field">
-            <span class="sr-only">Search current records</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="filter-search" name="q" type="search" placeholder="Search device, path, value, stream…">
-          </label>
-          <label><span>Device</span><select id="filter-kind" name="kind"><option value="">BN + RN</option><option value="rn">RN only</option><option value="bn">BN only</option></select></label>
-          <label><span>Timestamp</span><select id="filter-quality" name="quality"><option value="">Any quality</option><option value="source">Source time</option><option value="missing">Missing</option><option value="regressed">Regressed</option><option value="future">Future</option><option value="invalid_past">Invalid past</option></select></label>
-          <label><span>Window</span><select id="filter-since" name="since"><option value="">All retained</option><option value="1m">Last minute</option><option value="5m">Last 5 min</option><option value="15m">Last 15 min</option><option value="1h">Last hour</option><option value="24h">Last day</option></select></label>
-          <label><span>Rows</span><select id="filter-limit" name="limit"><option value="100">100</option><option value="250" selected>250</option><option value="500">500</option><option value="1000">1000</option></select></label>
-        </form>
+        <section id="captures" aria-label="Latest values">
+          <form class="filter-bar" id="capture-filter" autocomplete="off">
+            <label class="search-field">
+              <span class="sr-only">Search current records</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="filter-search" name="q" type="search" placeholder="Search device, path or value…">
+            </label>
+            <label><span>Device</span><select id="filter-kind" name="kind"><option value="">BN + RN</option><option value="rn">RN only</option><option value="bn">BN only</option></select></label>
+            <label><span>Timestamp</span><select id="filter-quality" name="quality"><option value="">Any quality</option><option value="source">Source time</option><option value="missing">Missing</option><option value="regressed">Regressed</option><option value="future">Future</option><option value="invalid_past">Invalid past</option></select></label>
+            <label><span>Window</span><select id="filter-since" name="since"><option value="">All retained</option><option value="1m">Last minute</option><option value="5m">Last 5 min</option><option value="15m">Last 15 min</option><option value="1h">Last hour</option><option value="24h">Last day</option></select></label>
+            <label><span>Rows</span><select id="filter-limit" name="limit"><option value="100">100</option><option value="250" selected>250</option><option value="500">500</option><option value="1000">1000</option></select></label>
+          </form>
 
-        <div class="table-wrap" id="capture-table-wrap">
-          <table class="data-table capture-table">
-            <thead><tr><th>Received</th><th>Device</th><th>Status</th><th>Path</th><th>Value</th><th>Source time</th><th>Evidence</th></tr></thead>
-            <tbody id="capture-rows"><tr class="empty-row"><td colspan="7"><span class="spinner"></span> Loading capture state…</td></tr></tbody>
-          </table>
-        </div>
-        <div class="table-footer"><span id="capture-scan-note">Waiting for data</span><span>Click a row for complete record metadata</span></div>
-      </section>
+          <div class="table-wrap" id="capture-table-wrap">
+            <table class="data-table capture-table">
+              <thead><tr><th>Received</th><th>Device</th><th>Status</th><th>Path</th><th>Value</th><th>Source time</th><th>Evidence</th></tr></thead>
+              <tbody id="capture-rows"><tr class="empty-row"><td colspan="7"><span class="spinner"></span> Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="capture-scan-note">Waiting for data</span><span>Select a row for details</span></div>
+        </section>
 
-      <section class="detail-grid">
-        <article class="panel fleet-panel">
+        <article id="fleet" hidden>
           <header class="panel-header">
-            <div><span class="section-kicker">Inventory</span><h2>RN attention queue</h2></div>
+            <div><h2>RN status</h2></div>
             <a href="/v1/rns?metrics=false" class="text-link" data-api-link>JSON <span aria-hidden="true">↗</span></a>
           </header>
           <div class="compact-table-wrap">
@@ -145,16 +145,15 @@
               <tbody id="rn-rows"><tr class="empty-row"><td colspan="4">Loading RNs…</td></tr></tbody>
             </table>
           </div>
-          <div class="panel-footer" id="rn-list-note">Showing most important states first</div>
+          <div class="panel-footer" id="rn-list-note"></div>
         </article>
 
-        <article class="panel stream-panel">
+        <article id="streams" hidden>
           <header class="panel-header">
-            <div><span class="section-kicker">Transport</span><h2>Dial-out streams</h2></div>
+            <div><h2>Streams</h2></div>
             <a href="/v1/streams" class="text-link" data-api-link>JSON <span aria-hidden="true">↗</span></a>
           </header>
-          <div class="stream-list" id="stream-list"><div class="stream-empty"><span class="spinner"></span> Loading stream sessions…</div></div>
-          <div class="panel-footer">Closed sessions remain visible for diagnostics until pruned.</div>
+          <div class="stream-list" id="stream-list"><div class="stream-empty"><span class="spinner"></span> Loading…</div></div>
         </article>
       </section>
 

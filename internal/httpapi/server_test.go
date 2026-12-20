@@ -179,7 +179,7 @@ func TestDashboardAssetsArePublicWhileAPIStaysProtected(t *testing.T) {
 	request = httptest.NewRequest(http.MethodGet, "/ui/", nil)
 	response = httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Recently captured records") {
+	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), "Latest values") {
 		t.Fatalf("dashboard: status=%d body=%q", response.Code, response.Body.String())
 	}
 	if got := response.Header().Get("Content-Security-Policy"); !strings.Contains(got, "default-src 'self'") {
