@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#08131b">
   <meta name="description" content="telemetryd Tarana BN/RN capture and reconciliation console">
-  <title>telemetryd · CRT Console</title>
+  <title>telemetryd · Phosphor</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/ui/app.css">
   <script defer src="/ui/app.js"></script>
@@ -33,11 +33,11 @@
           <span class="connection-dot" aria-hidden="true"></span>
           <span id="connection-label">Connecting</span>
         </div>
-        <span class="last-refresh" id="last-refresh">Never refreshed</span>
+        <span class="last-refresh" id="last-refresh"></span>
         <button class="icon-button" id="refresh-button" type="button" title="Refresh now" aria-label="Refresh now">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
         </button>
-        <button class="token-button" id="token-button" type="button">
+        <button class="token-button" id="token-button" aria-label="API token" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 0-7.9 1H3v4h3v3h3v3h4l4.1-4.1A4 4 0 0 0 15 7Z"/></svg>
           <span>API token</span>
         </button>
@@ -45,18 +45,7 @@
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="eyebrow"><span></span> Tarana // dial-out telemetry</div>
-          <h1 id="hero-title">Glass-board view of BN / RN capture.</h1>
-          <p>Read the live feed like an old control-room terminal: receive time, device time, stream health, and RN state stay visible and separate, so bad telemetry never masquerades as a clean outage.</p>
-        </div>
-        <div class="hero-principles" aria-label="Capture semantics">
-          <div><span class="principle-number">01</span><strong>Last write retained</strong><small>Newest submission overwrites the current register.</small></div>
-          <div><span class="principle-number">02</span><strong>Clock truth preserved</strong><small>Missing or bad device time is never fabricated.</small></div>
-          <div><span class="principle-number">03</span><strong>Silence is ambiguous</strong><small>Unknown upstream remains distinct from reported offline.</small></div>
-        </div>
-      </section>
+      <h1 class="sr-only">Tarana BN and RN telemetry</h1>
 
       <section class="notice hidden" id="notice" role="alert">
         <div class="notice-icon" aria-hidden="true">!</div>
@@ -181,7 +170,7 @@
       </section>
 
       <footer class="footer">
-        <span><strong>telemetryd</strong> · glass CRT current-state console</span>
+        <span><strong>telemetryd</strong></span>
         <nav aria-label="API links"><a href="/v1/schema" data-api-link>API schema</a><a href="/metrics" data-api-link>Prometheus</a><a href="/healthz">Health</a></nav>
       </footer>
     </main>
@@ -189,7 +178,7 @@
 
   <dialog class="dialog record-dialog" id="record-dialog">
     <div class="dialog-shell">
-      <header><div><span class="section-kicker">Current record</span><h2 id="record-title">Record detail</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <header><div><h2 id="record-title">Record detail</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
       <div class="record-summary" id="record-summary"></div>
       <dl class="record-details" id="record-details"></dl>
       <details class="json-details"><summary>Raw JSON</summary><pre id="record-json"></pre></details>
@@ -198,14 +187,14 @@
 
   <dialog class="dialog token-dialog" id="token-dialog">
     <form class="dialog-shell" id="token-form" method="dialog">
-      <header><div><span class="section-kicker">Authentication</span><h2>Connect to the API</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
-      <p>When HTTP authentication is enabled, enter the bearer token configured for this collector. It is stored only in this browser tab.</p>
+      <header><div><h2>API token</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <p>Saved in this tab only.</p>
       <label class="token-field"><span>Bearer token</span><input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste TELEMETRYD_TOKEN"></label>
       <div class="token-status" id="token-status" role="status"></div>
-      <div class="dialog-actions"><button class="secondary-button" id="token-clear" type="button">Clear token</button><button class="primary-button" type="submit">Save and connect</button></div>
+      <div class="dialog-actions"><button class="secondary-button" id="token-clear" type="button">Clear token</button><button class="primary-button" type="submit">Connect</button></div>
     </form>
   </dialog>
 
-  <noscript><div class="noscript">This capture console needs JavaScript. The JSON API remains available at <code>/v1/summary</code>.</div></noscript>
+  <noscript><div class="noscript">Enable JavaScript or open <code>/v1/summary</code>.</div></noscript>
 </body>
 </html>

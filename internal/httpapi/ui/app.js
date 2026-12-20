@@ -9,9 +9,9 @@
   });
 
   const statusMeta = {
-    online_observed: { label: "Online observed", className: "online" },
-    offline_reported: { label: "Offline reported", className: "offline" },
-    stale_unconfirmed: { label: "Stale unconfirmed", className: "stale" },
+    online_observed: { label: "Online", className: "online" },
+    offline_reported: { label: "Reported offline", className: "offline" },
+    stale_unconfirmed: { label: "Stale", className: "stale" },
     unknown_upstream: { label: "Unknown upstream", className: "unknown_upstream" },
     conflict: { label: "Parent conflict", className: "conflict" },
     disconnected: { label: "Disconnected", className: "disconnected" },
@@ -239,15 +239,15 @@
     const rnCount = numeric(summary.rn_count);
 
     dom.kpiStreams.textContent = integer(activeStreams);
-    dom.kpiStreamsNote.textContent = activeStreams === 1 ? "One BN dial-out session active" : `${integer(activeStreams)} BN dial-out sessions active`;
+    dom.kpiStreamsNote.textContent = "Uptime " + formatAgeSeconds(summary.uptime_seconds);
 
     const nowMs = Date.parse(summary.generated_at) || Date.now();
     let rate = 0;
-    let rateContext = "Average update observations";
+    let rateContext = "Since startup";
     if (app.previousSummary && stats.started_at === app.previousSummary.stats?.started_at && app.previousSummaryAt > 0 && nowMs > app.previousSummaryAt) {
       const delta = Math.max(0, numeric(stats.updates) - numeric(app.previousSummary.stats?.updates));
       rate = delta / ((nowMs - app.previousSummaryAt) / 1000);
-      rateContext = `${integer(delta)} updates since last refresh`;
+      rateContext = `${integer(delta)} updates`;
     } else if (numeric(summary.uptime_seconds) > 0) {
       rate = numeric(stats.updates) / numeric(summary.uptime_seconds);
     }
@@ -457,7 +457,7 @@
   function renderStreams(payload) {
     const items = Array.isArray(payload.items) ? payload.items : [];
     if (items.length === 0) {
-      dom.streamList.innerHTML = '<div class="stream-empty">No dial-out stream has connected during this process lifetime.</div>';
+      dom.streamList.innerHTML = '<div class="stream-empty">No streams</div>';
       return;
     }
     dom.streamList.innerHTML = items.map((stream) => {
@@ -494,7 +494,7 @@
       ["Path keys", objectText(record.keys)],
       ["Value type", record.value_type],
       ["Collector received", exactTime(parseDate(record.received_at))],
-      ["Source timestamp", record.source_timestamp ? exactTime(parseDate(record.source_timestamp)) : "Missing — no device time was invented"],
+      ["Source timestamp", record.source_timestamp ? exactTime(parseDate(record.source_timestamp)) : "Missing"],
       ["Timestamp quality", record.timestamp_quality],
       ["First retained", exactTime(parseDate(record.first_seen_at))],
       ["Value last changed", exactTime(parseDate(record.changed_at))],
@@ -547,7 +547,7 @@
   function markSuccessfulRefresh(summary) {
     const active = numeric(summary.active_streams);
     dom.connectionPill.dataset.state = active > 0 ? "live" : "stale";
-    dom.connectionLabel.textContent = active > 0 ? "Capture live" : "No BN streams";
+    dom.connectionLabel.textContent = active > 0 ? "Live" : "No BN streams";
     dom.lastRefresh.textContent = `Updated ${shortTime(new Date())}`;
   }
 
@@ -556,17 +556,17 @@
     if (authFailure) {
       dom.connectionPill.dataset.state = "auth";
       dom.connectionLabel.textContent = "Token required";
-      showNotice("API authentication required", "Enter the collector bearer token. The console stores it only for this browser tab.", () => openTokenDialog("Authentication required"));
+      showNotice("Token required", "Enter your API token.", () => openTokenDialog("Authentication required"));
       if (!app.authenticatedFailureShown) {
         app.authenticatedFailureShown = true;
-        openTokenDialog(app.token ? "The saved token was rejected." : "Authentication required");
+        openTokenDialog(app.token ? "Token rejected" : "Authentication required");
       }
       return;
     }
     dom.connectionPill.dataset.state = "error";
     dom.connectionLabel.textContent = "API unavailable";
     const message = error instanceof Error ? error.message : String(error);
-    showNotice("Unable to refresh capture state", message, () => refreshAll({ manual: true }));
+    showNotice("Refresh failed", message, () => refreshAll({ manual: true }));
   }
 
   function showNotice(title, copy, action) {
@@ -638,7 +638,7 @@
     dom.tokenClear.addEventListener("click", () => {
       saveSessionToken("");
       dom.tokenInput.value = "";
-      dom.tokenStatus.textContent = "Token cleared for this tab.";
+      dom.tokenStatus.textContent = "Token cleared";
     });
     document.querySelectorAll("[data-api-link]").forEach((link) => {
       link.addEventListener("click", (event) => {
