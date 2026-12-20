@@ -464,7 +464,7 @@
       const peer = stream.meta?.peer_host || stream.meta?.peer || "Unknown peer";
       const subscription = stream.meta?.metadata?.["subscription-name"] || stream.meta?.metadata?.subscription_name || "unnamed subscription";
       const identity = stream.bn_id || peer;
-      const last = stream.last_message_at ? `${formatAge(stream.last_message_at)} ago` : "no messages";
+      const last = stream.last_message_at && !stream.last_message_at.startsWith("0001-") ? formatAge(stream.last_message_at) : "No messages";
       const errors = numeric(stream.decode_errors) + numeric(stream.protocol_errors);
       const detail = stream.active ? `${last} · ${subscription}` : `${stream.close_reason || "stream closed"} · ${last}`;
       return `<div class="stream-item ${stream.active ? "active" : "closed"}" title="${escapeHTML(stream.id)}">
