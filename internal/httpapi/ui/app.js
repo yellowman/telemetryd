@@ -40,6 +40,8 @@
     records: [],
     refreshRunning: false,
     recentRunning: false,
+    recentPending: false,
+    manualPending: false,
     timer: null,
     searchTimer: null,
     authenticatedFailureShown: false
@@ -170,8 +172,12 @@
   }
 
   async function refreshAll({ manual = false } = {}) {
-    if (app.refreshRunning) return;
+    if (app.refreshRunning || app.recentRunning) {
+      if (manual) app.manualPending = true;
+      return;
+    }
     app.refreshRunning = true;
+    app.recentPending = false;
     setRefreshAnimation(true);
     try {
       const [summary, recent, rns, streams] = await Promise.all([
@@ -181,7 +187,7 @@
         apiJSON("/v1/streams")
       ]);
       renderSummary(summary);
-      renderRecent(recent);
+      if (!app.recentPending) renderRecent(recent);
       renderRNs(rns);
       renderStreams(streams);
       markSuccessfulRefresh(summary);
@@ -193,20 +199,36 @@
       app.refreshRunning = false;
       setRefreshAnimation(false);
       if (manual) restartTimer();
+      runPendingRefresh();
+    }
+  }
+
+  function runPendingRefresh() {
+    if (app.manualPending) {
+      app.manualPending = false;
+      refreshAll({ manual: true });
+    } else if (app.recentPending) {
+      refreshRecent();
     }
   }
 
   async function refreshRecent() {
-    if (app.recentRunning || app.refreshRunning) return;
+    window.clearTimeout(app.searchTimer);
+    if (app.recentRunning || app.refreshRunning) {
+      app.recentPending = true;
+      return;
+    }
+    app.recentPending = false;
     app.recentRunning = true;
     try {
       renderCaptureLoading();
       const recent = await apiJSON(recentURL());
-      renderRecent(recent);
+      if (!app.recentPending) renderRecent(recent);
     } catch (error) {
       handleRefreshError(error);
     } finally {
       app.recentRunning = false;
+      runPendingRefresh();
     }
   }
 
