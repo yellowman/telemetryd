@@ -244,7 +244,7 @@
     const nowMs = Date.parse(summary.generated_at) || Date.now();
     let rate = 0;
     let rateContext = "Average update observations";
-    if (app.previousSummary && app.previousSummaryAt > 0 && nowMs > app.previousSummaryAt) {
+    if (app.previousSummary && stats.started_at === app.previousSummary.stats?.started_at && app.previousSummaryAt > 0 && nowMs > app.previousSummaryAt) {
       const delta = Math.max(0, numeric(stats.updates) - numeric(app.previousSummary.stats?.updates));
       rate = delta / ((nowMs - app.previousSummaryAt) / 1000);
       rateContext = `${integer(delta)} updates since last refresh`;
