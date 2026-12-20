@@ -22,7 +22,7 @@ http://127.0.0.1:8080/ui/
 
 These screenshots use synthetic data for **65 base nodes and 1,536 remote nodes**. The dashboard shows capture rate, RN availability, data quality and the latest value for each device path.
 
-[![Phosphor console with 64 active streams and 99.3% of remote nodes online](docs/dashboard-preview.png)](docs/dashboard-preview.png)
+[![Phosphor console with 64 active streams and 99.3% of remote nodes online](docs/phosphor-console-preview.png)](docs/phosphor-console-preview.png)
 
 The **RNs** and **Streams** views show why three remote nodes have an unknown status. Their parent, BN-65, lost its stream. Two other RNs explicitly reported going offline.
 

@@ -161,7 +161,7 @@ async function run() {
   await call('Page.navigate', {url:'http://localhost/ui/'})
   await until(() => evaluate('document.querySelectorAll("#capture-rows tr[data-record-index]").length === 250'))
   await until(() => evaluate('document.querySelector("#connection-pill")?.dataset.state === "live"'))
-  await capture('dashboard', 'body', '#capture-rows tr:nth-child(9)')
+  await capture('phosphor-console', 'body', '#capture-rows tr:nth-child(9)')
   await click('#capture-rows tr:nth-child(3)')
   await capture('record', '#record-dialog', '#record-dialog', 16)
   await click('#record-dialog [data-close-dialog]')
