@@ -63,10 +63,6 @@
     kpiRateNote: byId("kpi-rate-note"),
     kpiDevices: byId("kpi-devices"),
     kpiDevicesNote: byId("kpi-devices-note"),
-    kpiTimeDefects: byId("kpi-time-defects"),
-    kpiTimeNote: byId("kpi-time-note"),
-    kpiDuplicates: byId("kpi-duplicates"),
-    kpiDuplicatesNote: byId("kpi-duplicates-note"),
     rnTotalLabel: byId("rn-total-label"),
     orbitOnlinePercent: byId("orbit-online-percent"),
     orbitProgress: byId("orbit-progress"),
@@ -257,20 +253,8 @@
     dom.kpiDevices.textContent = integer(bnCount + rnCount);
     dom.kpiDevicesNote.textContent = `${integer(bnCount)} BNs · ${integer(rnCount)} RNs`;
 
-    const missing = numeric(stats.missing_source_timestamp);
-    const invalid = numeric(stats.invalid_source_timestamp);
-    const regressions = numeric(stats.source_regressions);
-    dom.kpiTimeDefects.textContent = integer(missing + invalid + regressions);
-    dom.kpiTimeNote.textContent = `${integer(missing)} missing · ${integer(regressions)} regressed`;
-
-    const exact = numeric(stats.exact_duplicates);
-    const reported = numeric(stats.reported_duplicates);
-    const repeated = numeric(stats.repeated_values);
-    dom.kpiDuplicates.textContent = integer(exact + reported);
-    dom.kpiDuplicatesNote.textContent = `${integer(repeated)} unchanged repeats retained as evidence`;
-
     renderStatusSummary(summary.rn_statuses || {}, rnCount);
-    renderQuality(stats, summary.rn_statuses || {});
+    renderQuality(stats);
     app.previousSummary = summary;
     app.previousSummaryAt = nowMs;
   }
@@ -307,54 +291,27 @@
     }
   }
 
-  function renderQuality(stats, rnStatuses) {
+  function renderQuality(stats) {
     const rows = [
-      {
-        className: "quality-amber", icon: "T?", title: "Missing source timestamps",
-        note: "Receive time is preserved separately; no timestamp is invented.",
-        value: numeric(stats.missing_source_timestamp)
-      },
-      {
-        className: "quality-rose", icon: "T↓", title: "Invalid or regressed source time",
-        note: "Evidence remains visible even though receipt order owns current state.",
-        value: numeric(stats.invalid_source_timestamp) + numeric(stats.source_regressions)
-      },
-      {
-        className: "quality-violet", icon: "×2", title: "Duplicate and repeat evidence",
-        note: "Exact duplicates, sender coalescing, and unchanged values are counted.",
-        value: numeric(stats.exact_duplicates) + numeric(stats.reported_duplicates) + numeric(stats.repeated_values)
-      },
-      {
-        className: "quality-cyan", icon: "!", title: "Protocol and decode errors",
-        note: "Malformed submissions are diagnosed without erasing known state.",
-        value: numeric(stats.decode_errors) + numeric(stats.protocol_errors)
-      }
+      ["Missing timestamps", stats.missing_source_timestamp, "amber"],
+      ["Invalid timestamps", stats.invalid_source_timestamp, "rose"],
+      ["Timestamp regressions", stats.source_regressions, "rose"],
+      ["Duplicates", numeric(stats.exact_duplicates) + numeric(stats.reported_duplicates), "amber"],
+      ["Unchanged values", stats.repeated_values, "green"],
+      ["Protocol errors", stats.protocol_errors, "rose"],
+      ["Decode errors", stats.decode_errors, "rose"]
     ];
     dom.qualityList.replaceChildren();
-    for (const item of rows) {
+    for (const [label, count, color] of rows) {
       const row = document.createElement("div");
-      row.className = `quality-row ${item.className}`;
-      const icon = document.createElement("span");
-      icon.className = "quality-icon";
-      icon.textContent = item.icon;
-      const copy = document.createElement("div");
-      copy.className = "quality-copy";
-      const title = document.createElement("strong");
-      title.textContent = item.title;
-      const note = document.createElement("small");
-      note.textContent = item.note;
-      copy.append(title, note);
-      const value = document.createElement("span");
+      row.className = numeric(count) ? `quality-row quality-${color}` : "quality-row";
+      const title = document.createElement("span");
+      title.textContent = label;
+      const value = document.createElement("strong");
       value.className = "quality-value";
-      value.textContent = integer(item.value);
-      row.append(icon, copy, value);
+      value.textContent = integer(numeric(count));
+      row.append(title, value);
       dom.qualityList.append(row);
-    }
-    const conflicts = numeric(rnStatuses.conflict);
-    if (conflicts > 0) {
-      dom.qualityList.title = `${integer(conflicts)} RNs currently have contradictory healthy parent claims.`;
-    } else {
-      dom.qualityList.removeAttribute("title");
     }
   }
 

@@ -49,7 +49,7 @@
 
       <section class="notice hidden" id="notice" role="alert">
         <div class="notice-icon" aria-hidden="true">!</div>
-        <div><strong id="notice-title">Unable to load capture state</strong><p id="notice-copy"></p></div>
+        <div><strong id="notice-title">Load failed</strong><p id="notice-copy"></p></div>
         <button type="button" id="notice-action">Resolve</button>
       </section>
 
@@ -57,34 +57,24 @@
         <article class="kpi-card accent-green">
           <div class="kpi-top"><span>Active streams</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v7"/></svg></span></div>
           <strong class="kpi-value" id="kpi-streams">—</strong>
-          <small id="kpi-streams-note">Waiting for collector</small>
+          <small id="kpi-streams-note"></small>
         </article>
         <article class="kpi-card accent-cyan">
           <div class="kpi-top"><span>Capture rate</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h3l2-8 3 12 3-15 2 11h3"/></svg></span></div>
           <strong class="kpi-value"><span id="kpi-rate">—</span><em>/s</em></strong>
-          <small id="kpi-rate-note">Update observations</small>
+          <small id="kpi-rate-note"></small>
         </article>
         <article class="kpi-card accent-violet">
-          <div class="kpi-top"><span>Known devices</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4zM8 21h8M12 17v4M8 11h.01M12 11h.01M16 11h.01"/></svg></span></div>
+          <div class="kpi-top"><span>Devices</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4zM8 21h8M12 17v4M8 11h.01M12 11h.01M16 11h.01"/></svg></span></div>
           <strong class="kpi-value" id="kpi-devices">—</strong>
           <small id="kpi-devices-note">— BNs · — RNs</small>
-        </article>
-        <article class="kpi-card accent-amber">
-          <div class="kpi-top"><span>Timestamp defects</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M18.4 5.6 20 4"/></svg></span></div>
-          <strong class="kpi-value" id="kpi-time-defects">—</strong>
-          <small id="kpi-time-note">Missing, invalid, or regressed</small>
-        </article>
-        <article class="kpi-card accent-rose">
-          <div class="kpi-top"><span>Duplicate evidence</span><span class="kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></div>
-          <strong class="kpi-value" id="kpi-duplicates">—</strong>
-          <small id="kpi-duplicates-note">Exact + sender-reported</small>
         </article>
       </section>
 
       <section class="insight-grid">
         <article class="panel status-panel">
           <header class="panel-header">
-            <div><span class="section-kicker">Reconciliation</span><h2>RN availability</h2></div>
+            <div><h2>RN availability</h2></div>
             <span class="panel-meta" id="rn-total-label">0 RNs</span>
           </header>
           <div class="status-body">
@@ -93,17 +83,16 @@
                 <circle class="orbit-track" cx="60" cy="60" r="52" pathLength="100"></circle>
                 <circle class="orbit-progress" id="orbit-progress" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"></circle>
               </svg>
-              <div class="orbit-value"><strong id="orbit-online-percent">—</strong><span>observed online</span></div>
+              <div class="orbit-value"><strong id="orbit-online-percent">—</strong><span>online</span></div>
             </div>
             <div class="status-legend" id="rn-status-legend"></div>
           </div>
-          <p class="panel-footnote">Unknown upstream is intentionally distinct from reported offline.</p>
         </article>
 
         <article class="panel quality-panel">
           <header class="panel-header">
-            <div><span class="section-kicker">Capture integrity</span><h2>What needs attention</h2></div>
-            <span class="panel-meta">Since process start</span>
+            <div><h2>Data quality</h2></div>
+            <span class="panel-meta">Since startup</span>
           </header>
           <div class="quality-list" id="quality-list">
             <div class="quality-row"><span class="quality-skeleton"></span></div>
