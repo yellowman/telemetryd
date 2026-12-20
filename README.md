@@ -18,9 +18,28 @@ Open the operator console at:
 http://127.0.0.1:8080/ui/
 ```
 
-![telemetryd Capture Console](docs/dashboard-preview.png)
+## Phosphor console
 
-The console shows live capture status, timestamp and duplicate diagnostics, recent retained records, reconciled RN availability, and gRPC stream sessions. See [docs/DASHBOARD.md](docs/DASHBOARD.md) for authentication, filters, remote-access setup, and operator guidance.
+These screenshots use synthetic data for **65 base nodes and 1,536 remote nodes**. The dashboard shows capture rate, RN availability, data quality and the latest value for each device path.
+
+[![Phosphor console with 64 active streams and 99.3% of remote nodes online](docs/dashboard-preview.png)](docs/dashboard-preview.png)
+
+The **RNs** and **Streams** views show why three remote nodes have an unknown status. Their parent, BN-65, lost its stream. Two other RNs explicitly reported going offline.
+
+| RNs | Streams |
+|---|---|
+| [![RN states including three unknown upstream on BN-65](docs/rn-preview.png)](docs/rn-preview.png) | [![Closed BN-65 stream and active gRPC sessions](docs/streams-preview.png)](docs/streams-preview.png) |
+
+<details>
+<summary>Record detail · RN-0103 path loss</summary>
+
+Select a row in **Latest values** to compare source and receipt times, identify the parent BN and inspect duplicate and regression counters.
+
+![Path loss record with timestamps and one source regression](docs/record-preview.png)
+
+</details>
+
+See the [console guide](docs/DASHBOARD.md) for authentication, filters and remote access.
 
 ## Why this exists
 

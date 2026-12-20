@@ -121,7 +121,15 @@ The rendered console was checked for:
 - no browser console errors;
 - no JavaScript page errors.
 
-The resulting screenshot is included as `docs/dashboard-preview.png`.
+### Regenerate README screenshots
+
+Run the following from the repository root with Node.js 22.4 or newer and Chromium installed. The executable defaults to `chrome` on PATH.
+
+```sh
+CHROMIUM=/usr/bin/chromium node docs/screenshots.mjs
+```
+
+The script loads the embedded Phosphor UI in a temporary browser profile. DevTools serves synthetic responses for the summary, retained records, RN attention list and stream sessions. No collector or API token is needed. Review the four `docs/*-preview.png` files before publishing.
 
 ## Packaging checks
 
