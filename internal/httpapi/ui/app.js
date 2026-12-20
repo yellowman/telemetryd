@@ -5,7 +5,7 @@
   const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
   const integerFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
   const clockFormat = new Intl.DateTimeFormat(undefined, {
-    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit"
   });
 
   const statusMeta = {
@@ -381,16 +381,17 @@
     const parent = kind === "rn" ? (record.parent_bn_id || record.source_bn_id || "No parent") : (record.source_bn_id || "Base node");
     const hostname = record.hostname ? record.hostname : parent;
     const value = record.value_text === "" ? "∅" : record.value_text;
+    const age = formatAgeSeconds(record.age_seconds);
     const sourcePrimary = source ? shortTime(source) : quality.label;
-    const sourceSecondary = source ? `${formatAgeSeconds(record.source_age_seconds)} old` : "collector receipt only";
+    const sourceSecondary = source ? formatAgeSeconds(record.source_age_seconds) : "";
 
     return `<tr data-record-index="${index}" tabindex="0" aria-label="Open ${escapeHTML(kind.toUpperCase())} ${escapeHTML(record.device_id)} ${escapeHTML(record.path)}">
-      <td title="${escapeHTML(exactTime(received))}"><span class="cell-primary mono">${escapeHTML(formatAgeSeconds(record.age_seconds))} ago</span><span class="cell-secondary">${escapeHTML(shortTime(received))}</span></td>
+      <td title="${escapeHTML(exactTime(received))}"><span class="cell-primary mono">${age === "now" ? age : age + " ago"}</span><span class="cell-secondary">${escapeHTML(shortTime(received))}</span></td>
       <td title="${escapeHTML(record.device_id)}"><span class="cell-primary"><span class="kind-tag ${kind}">${kind.toUpperCase()}</span>${escapeHTML(record.device_id)}</span><span class="cell-secondary">${escapeHTML(hostname)}</span></td>
       <td><span class="status-badge status-${status.className}" title="${escapeHTML(record.status_reason || status.label)}">${escapeHTML(status.label)}</span></td>
       <td class="path-cell" title="${escapeHTML(record.path)}"><span class="cell-primary">${escapeHTML(record.path)}</span><span class="cell-secondary">${escapeHTML(parent)}</span></td>
       <td title="${escapeHTML(value)}"><span class="value-chip">${escapeHTML(value)}</span><span class="cell-secondary">${escapeHTML(record.value_type || "unknown")}</span></td>
-      <td title="${escapeHTML(source ? exactTime(source) : "No source timestamp was supplied")}"><span class="quality-badge quality-${quality.className}">${escapeHTML(sourcePrimary)}</span><span class="cell-secondary">${escapeHTML(sourceSecondary)}</span></td>
+      <td title="${escapeHTML(source ? exactTime(source) : "No source time")}"><span class="quality-badge quality-${quality.className}">${escapeHTML(sourcePrimary)}</span><span class="cell-secondary">${escapeHTML(sourceSecondary)}</span></td>
       <td><div class="evidence">${evidenceTags(record)}</div></td>
     </tr>`;
   }
@@ -546,7 +547,7 @@
     const active = numeric(summary.active_streams);
     dom.connectionPill.dataset.state = active > 0 ? "live" : "stale";
     dom.connectionLabel.textContent = active > 0 ? "Capture live" : "No BN streams";
-    dom.lastRefresh.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+    dom.lastRefresh.textContent = `Updated ${shortTime(new Date())}`;
   }
 
   function handleRefreshError(error) {
