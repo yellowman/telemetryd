@@ -467,10 +467,11 @@
       const last = stream.last_message_at && !stream.last_message_at.startsWith("0001-") ? formatAge(stream.last_message_at) : "No messages";
       const errors = numeric(stream.decode_errors) + numeric(stream.protocol_errors);
       const detail = stream.active ? `${last} · ${subscription}` : `${stream.close_reason || "stream closed"} · ${last}`;
-      return `<div class="stream-item ${stream.active ? "active" : "closed"}" title="${escapeHTML(stream.id)}">
+      const subtitle = [errors ? `${integer(errors)} errors` : "", stream.bn_id ? peer : "", detail].filter(Boolean).join(" · ");
+      return `<div class="stream-item ${stream.active ? "active" : "closed"}" title="${escapeHTML(stream.id)} · ${escapeHTML(subtitle)}">
         <span class="stream-state" aria-hidden="true"></span>
-        <div class="stream-copy"><strong>${escapeHTML(identity)}</strong><small>${escapeHTML(peer)} · ${escapeHTML(detail)}</small></div>
-        <div class="stream-stats"><strong>${escapeHTML(integer(stream.message_sequence))}</strong><small>${errors ? `${integer(errors)} errors` : "messages"}</small></div>
+        <div class="stream-copy"><strong>${escapeHTML(identity)}</strong><small>${escapeHTML(subtitle)}</small></div>
+        <div class="stream-stats"><strong>${escapeHTML(integer(stream.message_sequence))}</strong><small>Messages</small></div>
       </div>`;
     }).join("");
   }
