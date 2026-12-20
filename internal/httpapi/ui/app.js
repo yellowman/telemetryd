@@ -460,7 +460,7 @@
       dom.streamList.innerHTML = '<div class="stream-empty">No dial-out stream has connected during this process lifetime.</div>';
       return;
     }
-    dom.streamList.innerHTML = items.slice(0, 40).map((stream) => {
+    dom.streamList.innerHTML = items.map((stream) => {
       const peer = stream.meta?.peer_host || stream.meta?.peer || "Unknown peer";
       const subscription = stream.meta?.metadata?.["subscription-name"] || stream.meta?.metadata?.subscription_name || "unnamed subscription";
       const identity = stream.bn_id || peer;
